@@ -294,10 +294,13 @@
     }
     .ferris-wheel.spinning .cabin { animation-play-state: running; }
 
-    /* 煙火秀 */
+    /* 煙火秀（底圖 + 深色漸層遮罩，確保煙火與文字清楚） */
     .fireworks-stage {
       position: absolute; inset: 0;
-      background: linear-gradient(180deg, #1b0d33 0%, #3a1a5e 52%, #7a3e8c 82%, #c96fa8 100%);
+      background:
+        linear-gradient(180deg, rgba(20, 10, 40, 0.45) 0%, rgba(45, 20, 75, 0.62) 55%, rgba(28, 12, 52, 0.78) 100%),
+        url("fireworks_bg.jpg") center / cover no-repeat,
+        linear-gradient(180deg, #1b0d33 0%, #3a1a5e 52%, #7a3e8c 82%, #c96fa8 100%);
       color: #fff; z-index: 70; display: none; flex-direction: column;
       align-items: center; justify-content: center; cursor: pointer;
     }
@@ -323,10 +326,6 @@
       display: none; position: relative; z-index: 5; font-size: 5rem;
       font-weight: 700; text-shadow: 0 0 30px #ff8ec7, 0 0 60px #c299ff;
       margin-bottom: 110px; text-align: center;
-    }
-    .castle-silhouette {
-      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 310px; max-width: 96%; z-index: 2; pointer-events: none;
     }
     .flying-letter-box {
       display: none; position: relative; z-index: 6;
@@ -503,13 +502,6 @@
         <p style="font-size:15px; font-weight:700; margin-bottom:14px; line-height:1.5;">有一位朋友給你寫的信<br>要不要查收？</p>
         <button class="btn" onclick="openLetter()">拆開信件 ✨</button>
       </div>
-
-      <svg class="castle-silhouette" viewBox="0 0 320 200" fill="none">
-        <path d="M20 200V125L35 105L50 125V150H75V95L90 70L105 95V120H130V65L145 45L152 45L160 15L168 45L175 45L190 65V120H215V95L230 70L245 95V150H270V125L285 105L300 125V200H20Z" fill="#200d38"/>
-        <circle cx="90" cy="112" r="4" fill="#ffe082" opacity="0.8"/>
-        <circle cx="230" cy="112" r="4" fill="#ffe082" opacity="0.8"/>
-        <circle cx="160" cy="88" r="5" fill="#ffe082" opacity="0.9"/>
-      </svg>
     </section>
   </div>
 
