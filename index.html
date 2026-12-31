@@ -12,8 +12,6 @@
       --pink-light: #ffe0f0;
       --purple: #b388eb;
       --purple-dark: #7a52a8;
-      --cream: #fff9fc;
-      --gold: #ffe082;
       --text: #5a3e6b;
     }
 
@@ -59,7 +57,7 @@
       z-index: 0;
     }
 
-    /* 入場券遮罩（一進來先看到） */
+    /* 入場券遮罩 */
     .entry-gate {
       position: absolute;
       inset: 0;
@@ -140,13 +138,13 @@
       cursor: pointer; font-weight: 700;
     }
 
-    /* 關卡解鎖進度條 */
+    /* 解鎖進度 */
     .quest-pill {
       position: absolute;
       top: 68px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       border: 2px solid #e6d2ff;
       color: var(--purple-dark);
       font-size: 12px;
@@ -158,27 +156,27 @@
       box-shadow: 0 4px 12px rgba(150, 100, 220, 0.16);
     }
 
-    /* 主地圖熱區 */
-    .hotspot {
+    /* 地圖熱區：只做溫和上下浮動，不轉圈 */
+    .map-hotspot {
       position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
       z-index: 10;
-      animation: floating 2.5s ease-in-out infinite;
-    }
-    .hotspot.ferris-wheel { top: 38%; left: 50%; transform: translate(-50%, -50%); }
-    .hotspot.gacha { top: 62%; left: 50%; transform: translate(-50%, -50%); }
-    .hotspot.fireworks-gate {
-      top: 82%;
-      left: 50%;
       transform: translate(-50%, -50%);
+      animation: gentleFloat 2.8s ease-in-out infinite;
+    }
+    .map-hotspot.spot-ferris { top: 26%; left: 52%; }
+    .map-hotspot.spot-gacha { top: 63%; left: 51%; }
+    .map-hotspot.spot-fireworks {
+      top: 89%;
+      left: 50%;
       display: none;
     }
-    .hotspot.fireworks-gate.unlocked {
+    .map-hotspot.spot-fireworks.unlocked {
       display: flex;
-      animation: floating 2.2s ease-in-out infinite, popUnlock 0.55s ease;
+      animation: popUnlock 0.55s ease, gentleFloat 2.4s ease-in-out 0.55s infinite;
     }
 
     .tag-bubble {
@@ -192,8 +190,8 @@
       background: linear-gradient(135deg, #8fd3c8, #9b88f5);
     }
     .hotspot-pulse {
-      width: 36px; height: 36px;
-      background: rgba(255, 255, 255, 0.42);
+      width: 34px; height: 34px;
+      background: rgba(255, 255, 255, 0.45);
       border-radius: 50%; border: 2px solid #fff;
       display: flex; justify-content: center; align-items: center;
       margin-top: 5px; animation: pulse 1.8s infinite;
@@ -256,7 +254,7 @@
     .gacha-knob.turning { transform: rotate(360deg); }
     .gacha-slot { width: 60px; height: 20px; background: #6b4c85; border-radius: 6px; }
 
-    /* 摩天輪 */
+    /* 摩天輪彈窗：預設暫停，打開彈窗後才開始轉 */
     .ferris-wrapper {
       position: relative; width: 260px; height: 280px; margin: 4px auto 10px;
       display: flex; align-items: center; justify-content: center;
@@ -270,9 +268,11 @@
       position: relative; width: 210px; height: 210px; border-radius: 50%;
       border: 6px solid #fff;
       box-shadow: 0 0 0 3px var(--pink), inset 0 0 0 3px var(--purple);
-      animation: spinWheel 24s linear infinite; margin-bottom: 36px;
+      animation: spinWheel 24s linear infinite;
+      animation-play-state: paused;
+      margin-bottom: 36px;
     }
-    .ferris-wheel.paused { animation-play-state: paused; }
+    .ferris-wheel.spinning { animation-play-state: running; }
     .ferris-hub {
       position: absolute; top: 50%; left: 50%; width: 28px; height: 28px;
       border-radius: 50%; background: linear-gradient(135deg, var(--pink), var(--purple));
@@ -288,9 +288,11 @@
       position: absolute; width: 38px; height: 36px; margin-left: -19px; margin-top: -10px;
       border-radius: 10px 10px 14px 14px; border: 2px solid #fff;
       display: flex; align-items: center; justify-content: center; font-size: 15px;
-      cursor: pointer; animation: counterSpin 24s linear infinite;
+      cursor: pointer;
+      animation: counterSpin 24s linear infinite;
+      animation-play-state: paused;
     }
-    .ferris-wheel.paused .cabin { animation-play-state: paused; }
+    .ferris-wheel.spinning .cabin { animation-play-state: running; }
 
     /* 煙火秀 */
     .fireworks-stage {
@@ -347,7 +349,10 @@
     .letter-sign { text-align: right; font-weight: 700; color: var(--pink); margin-top: 16px; }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes floating { 0%, 100% { transform: translate(-50%, -52%); } 50% { transform: translate(-50%, -48%); } }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translate(-50%, calc(-50% - 4px)); }
+      50% { transform: translate(-50%, calc(-50% + 4px)); }
+    }
     @keyframes popUnlock { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
     @keyframes pulse { 0% { transform: scale(0.92); opacity: 0.9; } 50% { transform: scale(1.14); opacity: 0.4; } 100% { transform: scale(0.92); opacity: 0.9; } }
     @keyframes rotate-disc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -393,18 +398,18 @@
     <!-- 解鎖進度 -->
     <div class="quest-pill" id="questPill">解鎖煙火進度：0 / 2（扭蛋、摩天輪）</div>
 
-    <!-- 地圖熱區 -->
-    <div class="hotspot ferris-wheel" onclick="openModal('ferrisModal')">
+    <!-- 地圖熱區：對齊圖片設施位置 -->
+    <div class="map-hotspot spot-ferris" onclick="openFerrisModal()">
       <div class="tag-bubble" id="ferrisTag">🎡 時光摩天輪</div>
       <div class="hotspot-pulse">✨</div>
     </div>
 
-    <div class="hotspot gacha" onclick="openModal('gachaModal')">
+    <div class="map-hotspot spot-gacha" onclick="openModal('gachaModal')">
       <div class="tag-bubble" id="gachaTag">🔮 回憶扭蛋機</div>
       <div class="hotspot-pulse">✨</div>
     </div>
 
-    <div class="hotspot fireworks-gate" id="fireworksHotspot" onclick="openFireworks()">
+    <div class="map-hotspot spot-fireworks" id="fireworksHotspot" onclick="openFireworks()">
       <div class="tag-bubble">🏰 城堡煙火秀（已解鎖）</div>
       <div class="hotspot-pulse">🎆</div>
     </div>
@@ -435,7 +440,7 @@
     <!-- 摩天輪彈窗 -->
     <div class="modal-overlay" id="ferrisModal">
       <div class="modal-content">
-        <button class="close-btn" onclick="closeModal('ferrisModal')">×</button>
+        <button class="close-btn" onclick="closeFerrisModal()">×</button>
         <div class="modal-title">第二站：時光摩天輪 🎡</div>
         <p style="font-size:13px; opacity:0.85; margin-bottom:6px;">點選任何一個車廂，打開我們的專屬拍立得</p>
         <div class="ferris-wrapper">
@@ -560,6 +565,16 @@
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
+    const wheel = document.getElementById('ferrisWheel');
+    function openFerrisModal() {
+      openModal('ferrisModal');
+      wheel.classList.add('spinning');
+    }
+    function closeFerrisModal() {
+      wheel.classList.remove('spinning');
+      closeModal('ferrisModal');
+    }
+
     // 雙關卡解鎖狀態
     let playedGacha = false;
     let playedFerris = false;
@@ -601,8 +616,7 @@
       }, 650);
     }
 
-    // 摩天輪
-    const wheel = document.getElementById('ferrisWheel');
+    // 摩天輪車廂
     CONFIG.wheelItems.forEach((item, idx) => {
       const angle = (360 / CONFIG.wheelItems.length) * idx;
       const spoke = document.createElement('div');
@@ -624,7 +638,7 @@
       cabin.onclick = () => {
         playedFerris = true;
         updateQuestStatus();
-        wheel.classList.add('paused');
+        wheel.classList.remove('spinning');
         openPolaroid(item, true);
       };
       anchor.appendChild(cabin);
@@ -644,7 +658,7 @@
     function closePolaroid() {
       closeModal('polaroidModal');
       if (resumeWheelOnClose) {
-        wheel.classList.remove('paused');
+        wheel.classList.add('spinning');
         resumeWheelOnClose = false;
       }
     }
