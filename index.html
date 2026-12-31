@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2027 夢幻雲朵遊樂園 🎡🔮 給珈和瑄的跨年禮物</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff8ec7;
+      --pink-light: #ffe0f0;
+      --purple: #b388eb;
+      --purple-dark: #7a52a8;
+      --cream: #fff9fc;
+      --gold: #ffe082;
+      --text: #5a3e6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Quicksand', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2d4f5;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text);
+    }
+
+    /* 手機直向主容器 (9:16 比例) */
+    .game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 500px;
+      max-height: 888px;
+      aspect-ratio: 9 / 16;
+      box-shadow: 0 10px 30px rgba(138, 100, 200, 0.3);
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffe6f2 0%, #ead8ff 50%, #ffd6eb 100%);
+    }
+
+    /* 遊樂園直版大背景圖 */
+    .park-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 音樂播放控制列 (頂部小巧音樂條) */
+    .music-bar {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 15px rgba(150, 100, 220, 0.2);
+      z-index: 50;
+    }
+
+    .music-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .music-cover {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #ff9ebb;
+      object-fit: cover;
+      animation: rotate-disc 5s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .music-cover.playing {
+      animation-play-state: running;
+    }
+
+    .music-title {
+      font-size: 13px;
+      color: #6b439c;
+      font-weight: 700;
+    }
+
+    .music-btn {
+      background: #ff85a7;
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* 主畫面點擊熱區（可微調 top/left 座標對齊你的圖） */
+    .hotspot {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+      animation: floating 2.5s ease-in-out infinite;
+    }
+
+    .hotspot.ticket-gate { top: 20%; left: 50%; transform: translate(-50%, -50%); }
+    .hotspot.ferris-wheel { top: 41%; left: 50%; transform: translate(-50%, -50%); }
+    .hotspot.gacha { top: 63%; left: 50%; transform: translate(-50%, -50%); }
+    .hotspot.fireworks-gate { top: 83%; left: 50%; transform: translate(-50%, -50%); }
+
+    .tag-bubble {
+      background: linear-gradient(135deg, #ff9ebb, #b992ff);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 18px;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 12px rgba(150, 100, 220, 0.35);
+      white-space: nowrap;
+    }
+
+    .hotspot-pulse {
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.42);
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 5px;
+      animation: pulse 1.8s infinite;
+    }
+
+    /* 通用按鈕 */
+    .btn {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(179, 136, 235, 0.42);
+      transition: transform 0.15s;
+    }
+    .btn:active { transform: scale(0.95); }
+
+    /* 彈窗（Modal） */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 27, 65, 0.58);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 360px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #fff6fc;
+      border: 3px solid #d4b5ff;
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      position: relative;
+      text-align: center;
+    }
+
+    .close-btn {
+      position: sticky;
+      float: right;
+      top: 0;
+      width: 32px;
+      height: 32px;
+      background: #ff6b8b;
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      color: var(--purple-dark);
+      font-weight: 700;
+      margin: 4px 0 8px;
+    }
+
+    /* 首頁入園門票 */
+    .ticket-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--pink-light), #e9d8fd);
+      color: var(--purple-dark);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .ticket-info {
+      margin: 14px 0 18px;
+      padding: 14px 10px;
+      background: #fdf6ff;
+      border-radius: 16px;
+      border: 2px dashed #e5ccf5;
+      font-size: 14px;
+      line-height: 1.85;
+    }
+
+    /* 第一站：回憶扭蛋機 */
+    .gacha-dome {
+      width: 180px;
+      height: 160px;
+      margin: 8px auto 0;
+      background: rgba(255, 255, 255, 0.72);
+      border: 5px solid #fff;
+      border-radius: 50% 50% 42% 42%;
+      box-shadow: inset 0 0 20px rgba(255, 142, 199, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .ball {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .gacha-dome.shaking .ball {
+      animation: bounceBall 0.35s infinite alternate;
+    }
+    .gacha-body {
+      width: 162px;
+      height: 98px;
+      margin: -14px auto 12px;
+      background: linear-gradient(180deg, #ffaad5, #c89df2);
+      border: 4px solid #fff;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+    .gacha-knob {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--pink);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.6s ease;
+    }
+    .gacha-knob::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 5px;
+      right: 5px;
+      height: 6px;
+      background: var(--purple);
+      border-radius: 4px;
+      transform: translateY(-50%);
+    }
+    .gacha-knob.turning { transform: rotate(360deg); }
+    .gacha-slot {
+      width: 60px;
+      height: 20px;
+      background: #6b4c85;
+      border-radius: 6px;
+      border: 2px solid rgba(255,255,255,0.7);
+    }
+
+    /* 第二站：粉紫色摩天輪 */
+    .ferris-wrapper {
+      position: relative;
+      width: 260px;
+      height: 280px;
+      margin: 4px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ferris-stand {
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-left: 56px solid transparent;
+      border-right: 56px solid transparent;
+      border-bottom: 130px solid rgba(255, 255, 255, 0.85);
+    }
+    .ferris-wheel {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 6px solid #fff;
+      box-shadow: 0 0 0 3px var(--pink), inset 0 0 0 3px var(--purple);
+      animation: spinWheel 24s linear infinite;
+      margin-bottom: 36px;
+    }
+    .ferris-wheel.paused { animation-play-state: paused; }
+    .ferris-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border: 3px solid #fff;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+    }
+    .spoke {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100px;
+      height: 2px;
+      background: rgba(255,255,255,0.9);
+      transform-origin: left center;
+    }
+    .cabin-anchor {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+    }
+    .cabin {
+      position: absolute;
+      width: 38px;
+      height: 36px;
+      margin-left: -19px;
+      margin-top: -10px;
+      border-radius: 10px 10px 14px 14px;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      animation: counterSpin 24s linear infinite;
+    }
+    .ferris-wheel.paused .cabin { animation-play-state: paused; }
+
+    /* 第三站：城堡跨年煙火秀 */
+    .fireworks-stage {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #1b0d33 0%, #3a1a5e 52%, #7a3e8c 82%, #c96fa8 100%);
+      color: #fff;
+      z-index: 70;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fireworks-stage.active { display: flex; }
+    #fwCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .sky-hint {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 16px 22px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      margin-bottom: 110px;
+    }
+    .tap-dots { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+    .tap-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: rgba(255,255,255,0.3); transition: all 0.3s;
+    }
+    .tap-dot.lit {
+      background: #ff9ed2;
+      box-shadow: 0 0 12px #ff9ed2, 0 0 22px #ffe082;
+      transform: scale(1.25);
+    }
+    .enter-2027-btn {
+      display: none;
+      position: relative;
+      z-index: 4;
+      background: linear-gradient(135deg, #ff7eb9, #b388eb, #ffd166);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.85);
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 142, 199, 0.7);
+      margin-bottom: 110px;
+    }
+    .countdown-display {
+      display: none;
+      position: relative;
+      z-index: 5;
+      font-size: 5rem;
+      font-weight: 700;
+      text-shadow: 0 0 30px #ff8ec7, 0 0 60px #c299ff;
+      margin-bottom: 110px;
+      text-align: center;
+    }
+    .castle-silhouette {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 310px;
+      max-width: 96%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .flying-letter-box {
+      display: none;
+      position: relative;
+      z-index: 6;
+      background: rgba(255, 249, 252, 0.96);
+      color: var(--text);
+      padding: 22px 24px;
+      border-radius: 22px;
+      width: 286px;
+      text-align: center;
+      border: 2px solid #ffd1e8;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      margin-bottom: 100px;
+    }
+
+    /* 拍立得與信件 */
+    .polaroid-img {
+      width: 100%;
+      height: 195px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffe3f1, #e8d5ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--purple-dark);
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .polaroid-img img { width: 100%; height: 100%; object-fit: cover; }
+    .letter-paper {
+      line-height: 1.85;
+      font-size: 14px;
+      text-align: left;
+    }
+    .letter-sign {
+      text-align: right;
+      font-weight: 700;
+      color: var(--pink);
+      margin-top: 16px;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes floating {
+      0%, 100% { transform: translate(-50%, -52%); }
+      50% { transform: translate(-50%, -48%); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      50% { transform: scale(1.14); opacity: 0.4; }
+      100% { transform: scale(0.92); opacity: 0.9; }
+    }
+    @keyframes rotate-disc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes bounceBall {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(-22px) rotate(22deg); }
+    }
+    @keyframes spinWheel { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes counterSpin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <!-- 1. 直版遊樂園背景圖 -->
+    <img src="park_bg_vertical.jpg" alt="遊樂園園區" class="park-bg">
+
+    <!-- 2. 音樂控制條 -->
+    <div class="music-bar">
+      <div class="music-info">
+        <img src="cover.jpg" alt="封面" class="music-cover" id="musicCover">
+        <div class="music-title">🎵 雲朵遊樂園 BGM</div>
+      </div>
+      <button class="music-btn" id="playBtn" onclick="toggleMusic()">▶ 播放</button>
+      <audio id="bgMusic" src="BGM.mp3" loop preload="auto"></audio>
+    </div>
+
+    <!-- 3. 主畫面 4 個互動熱區 -->
+    <div class="hotspot ticket-gate" onclick="ensureMusicAndOpen('ticketModal')">
+      <div class="tag-bubble">🎫 入園門票</div>
+      <div class="hotspot-pulse">✨</div>
+    </div>
+
+    <div class="hotspot ferris-wheel" onclick="ensureMusicAndOpen('ferrisModal')">
+      <div class="tag-bubble">🎡 時光摩天輪</div>
+      <div class="hotspot-pulse">✨</div>
+    </div>
+
+    <div class="hotspot gacha" onclick="ensureMusicAndOpen('gachaModal')">
+      <div class="tag-bubble">🔮 回憶扭蛋機</div>
+      <div class="hotspot-pulse">✨</div>
+    </div>
+
+    <div class="hotspot fireworks-gate" onclick="openFireworks()">
+      <div class="tag-bubble">🏰 城堡煙火秀</div>
+      <div class="hotspot-pulse">🎆</div>
+    </div>
+
+    <!-- 門票彈窗 -->
+    <div class="modal-overlay" id="ticketModal">
+      <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('ticketModal')">×</button>
+        <div class="ticket-badge">★ ADMIT TWO · 2027 SPECIAL ★</div>
+        <div class="modal-title">粉紫色夢幻遊樂園<br>跨年限定場</div>
+        <p style="font-size:13px; opacity:0.85;">通往我們下一個迪士尼約定的秘密列車</p>
+        <div class="ticket-info">
+          <div><strong>專屬貴賓：</strong>珈 ＆ 瑄</div>
+          <div><strong>園長兼導覽：</strong>蓁</div>
+          <div><strong>發車時間：</strong>2026.12.31 跨年夜</div>
+        </div>
+        <button class="btn" onclick="closeModal('ticketModal'); openModal('gachaModal');">剪票入園 ✨</button>
+      </div>
+    </div>
+
+    <!-- 第一站：回憶扭蛋機彈窗 -->
+    <div class="modal-overlay" id="gachaModal">
+      <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('gachaModal')">×</button>
+        <div class="modal-title">第一站：回憶扭蛋機 🍬</div>
+        <p style="font-size:13px; opacity:0.85;">轉動粉紅色旋鈕，掉出我們今年的小秘密！</p>
+        <div class="gacha-dome" id="gachaDome">
+          <div class="ball" style="background:#ffb3d9; left:14px; bottom:14px;">💖</div>
+          <div class="ball" style="background:#d5b3ff; left:58px; bottom:10px;">💜</div>
+          <div class="ball" style="background:#ffe0a3; left:102px; bottom:16px;">⭐</div>
+          <div class="ball" style="background:#ffd1e8; left:128px; bottom:28px;">🎀</div>
+          <div class="ball" style="background:#cbb3ff; left:36px; bottom:50px;">🌸</div>
+          <div class="ball" style="background:#ffb8e0; left:84px; bottom:46px;">✨</div>
+        </div>
+        <div class="gacha-body">
+          <div class="gacha-knob" id="gachaKnob" onclick="spinGacha()"></div>
+          <div class="gacha-slot"></div>
+        </div>
+        <div id="gachaCounter" style="font-size:13px; font-weight:700; margin-bottom:12px;">已收集回憶：0 / 4</div>
+        <button class="btn" onclick="spinGacha()">轉動扭蛋 🍬</button>
+      </div>
+    </div>
+
+    <!-- 第二站：時光摩天輪彈窗 -->
+    <div class="modal-overlay" id="ferrisModal">
+      <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('ferrisModal')">×</button>
+        <div class="modal-title">第二站：時光摩天輪 🎡</div>
+        <p style="font-size:13px; opacity:0.85; margin-bottom:6px;">點選任何一個車廂，打開我們的專屬拍立得</p>
+        <div class="ferris-wrapper">
+          <div class="ferris-stand"></div>
+          <div class="ferris-wheel" id="ferrisWheel">
+            <div class="ferris-hub">★</div>
+          </div>
+        </div>
+        <button class="btn" onclick="closeModal('ferrisModal'); openFireworks();">前往城堡煙火秀 🏰</button>
+      </div>
+    </div>
+
+    <!-- 拍立得彈窗 -->
+    <div class="modal-overlay" id="polaroidModal">
+      <div class="modal-content">
+        <button class="close-btn" onclick="closePolaroid()">×</button>
+        <div class="polaroid-img" id="modalImgBox"></div>
+        <div id="modalDate" style="font-size:12px; color:#ff6b8b; font-weight:700; margin-bottom:4px;"></div>
+        <div class="modal-title" id="modalTitle"></div>
+        <p id="modalDesc" style="font-size:13px; line-height:1.65; margin-bottom:14px;"></p>
+        <button class="btn" onclick="closePolaroid()">收進口袋 💖</button>
+      </div>
+    </div>
+
+    <!-- 信件內容彈窗 -->
+    <div class="modal-overlay" id="letterModal">
+      <div class="modal-content letter-paper">
+        <button class="close-btn" onclick="closeModal('letterModal')">×</button>
+        <div class="modal-title" id="letterTitle" style="text-align:center;"></div>
+        <div id="letterBody"></div>
+        <div class="letter-sign" id="letterSign"></div>
+        <div style="text-align:center; margin-top:18px;">
+          <button class="btn" onclick="closeModal('letterModal')">2027 新年快樂 🎆</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第三站：城堡跨年煙火秀 -->
+    <section class="fireworks-stage" id="stage-fireworks" onclick="handleSkyTap(event)">
+      <canvas id="fwCanvas"></canvas>
+      <button class="close-btn" style="position:absolute; top:68px; right:16px; z-index:10;" onclick="event.stopPropagation(); closeFireworks();">×</button>
+
+      <div class="sky-hint" id="skyHint">
+        <h2 style="font-size:20px; color:#ffe4f3; margin-bottom:6px;">魔法城堡的夜空 ✨</h2>
+        <p style="font-size:13px;">輕點夜空 3 下，一起喚醒跨年魔法</p>
+        <div class="tap-dots">
+          <span class="tap-dot" id="dot1"></span>
+          <span class="tap-dot" id="dot2"></span>
+          <span class="tap-dot" id="dot3"></span>
+        </div>
+      </div>
+
+      <button class="enter-2027-btn" id="enter2027Btn" onclick="startCountdown(event)">
+        讓我們一起進入新的一年吧 ✨
+      </button>
+
+      <div class="countdown-display" id="countdownDisplay">10</div>
+
+      <div class="flying-letter-box" id="flyingLetterBox" onclick="event.stopPropagation()">
+        <div style="font-size:44px; margin-bottom:8px;">💌</div>
+        <p style="font-size:15px; font-weight:700; margin-bottom:14px; line-height:1.5;">有一位朋友給你寫的信<br>要不要查收？</p>
+        <button class="btn" onclick="openLetter()">拆開信件 ✨</button>
+      </div>
+
+      <svg class="castle-silhouette" viewBox="0 0 320 200" fill="none">
+        <path d="M20 200V125L35 105L50 125V150H75V95L90 70L105 95V120H130V65L145 45L152 45L160 15L168 45L175 45L190 65V120H215V95L230 70L245 95V150H270V125L285 105L300 125V200H20Z" fill="#200d38"/>
+        <path d="M142 200V165C142 154 150 146 160 146C170 146 178 154 178 165V200H142Z" fill="#ff9ed2" opacity="0.5"/>
+        <circle cx="90" cy="112" r="4" fill="#ffe082" opacity="0.8"/>
+        <circle cx="230" cy="112" r="4" fill="#ffe082" opacity="0.8"/>
+        <circle cx="160" cy="88" r="5" fill="#ffe082" opacity="0.9"/>
+      </svg>
+    </section>
+  </div>
+
+  <script>
+    const CONFIG = {
+      gachaItems: [
+        { img: "gacha1.jpg", date: "2026 小秘密 #1", title: "只有我們懂的梗", desc: "把這張換成你們今年最好笑的合照或聊天截圖，寫下當時快笑瘋的瞬間！" },
+        { img: "gacha2.jpg", date: "2026 小秘密 #2", title: "吃貨三人組出動", desc: "那些一起吃吃喝喝、邊吃邊聊天的日子，真的超級療癒～" },
+        { img: "gacha3.jpg", date: "2026 小秘密 #3", title: "最棒的情緒價值", desc: "謝謝珈和瑄每次在我需要的時候都在，有你們真的超安心。" },
+        { img: "gacha4.jpg", date: "2026 小秘密 #4", title: "迪士尼髮箍預約券", desc: "提醒一下，我們約好之後要去迪士尼一起戴超可愛髮箍拍 100 張照喔！" }
+      ],
+      wheelItems: [
+        { icon: "💖", color: "#ffb3d9", img: "wheel1.jpg", date: "2026.03", title: "春天的小回憶", desc: "在這裡填上你們某一次出遊或見面的小故事吧！" },
+        { icon: "💜", color: "#d5b3ff", img: "wheel2.jpg", date: "2026.05", title: "紫色控專屬車廂", desc: "特別為喜歡紫色的妳留的夢幻車廂，願妳每天都閃閃發光。" },
+        { icon: "🎀", color: "#ffc2e2", img: "wheel3.jpg", date: "2026.07", title: "夏天的快樂", desc: "一起大笑、一起拍照、一起度過超開心的時光。" },
+        { icon: "✨", color: "#e3ccff", img: "wheel4.jpg", date: "2026.08", title: "友誼紀念日", desc: "有珈和瑄在身邊，平凡的日子都變得像遊樂園一樣可愛。" },
+        { icon: "🍰", color: "#ffe0a3", img: "wheel5.jpg", date: "2026.10", title: "十月慶生快樂", desc: "每年都想跟妳們一起過生日，永遠當彼此最堅強的後盾。" },
+        { icon: "🏰", color: "#ffb8dc", img: "wheel6.jpg", date: "2027 未來", title: "約定好的迪士尼", desc: "希望很快就能一起飛去迪士尼，在真正的城堡前看煙火！" }
+      ],
+      letter: {
+        title: "給親愛的珈 ＆ 瑄：",
+        body: `
+          <p style="margin-bottom:10px;">2027 新年快樂！</p>
+          <p style="margin-bottom:10px;">今年不想只單純傳一句「新年快樂」給妳們，所以偷偷做了這座粉紫色的夢幻遊樂園。粉色是我喜歡的，紫色是妳喜歡的，合起來就是屬於我們三個的顏色。</p>
+          <p style="margin-bottom:10px;">謝謝妳們今年陪我走過這麼多開心的、搞笑的、還有偶爾小崩潰的時刻。跟妳們在一起的時候，總覺得世界變得特別可愛。</p>
+          <p style="margin-bottom:10px;">新的一年，希望我們都平安順心、越來越漂亮、越來越快樂，然後一定要一起去我們約定好的迪士尼，親眼看一場真正的城堡煙火！</p>
+        `,
+        sign: "愛妳們的 蓁 💕<br>2027.01.01"
+      }
+    };
+
+    // 音樂控制
+    const music = document.getElementById('bgMusic');
+    const playBtn = document.getElementById('playBtn');
+    const cover = document.getElementById('musicCover');
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play().then(() => {
+          playBtn.innerText = "⏸ 暫停";
+          cover.classList.add('playing');
+        }).catch(() => {});
+      } else {
+        music.pause();
+        playBtn.innerText = "▶ 播放";
+        cover.classList.remove('playing');
+      }
+    }
+
+    function ensureMusicAndOpen(id) {
+      if (music.paused) toggleMusic();
+      openModal(id);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // 扭蛋機
+    let gachaIndex = 0;
+    let gachaBusy = false;
+    function spinGacha() {
+      if (gachaBusy) return;
+      gachaBusy = true;
+      const knob = document.getElementById('gachaKnob');
+      const dome = document.getElementById('gachaDome');
+      knob.classList.add('turning');
+      dome.classList.add('shaking');
+
+      setTimeout(() => {
+        knob.classList.remove('turning');
+        dome.classList.remove('shaking');
+        const item = CONFIG.gachaItems[gachaIndex % CONFIG.gachaItems.length];
+        gachaIndex++;
+        document.getElementById('gachaCounter').innerText = `已收集回憶：${Math.min(gachaIndex, CONFIG.gachaItems.length)} / ${CONFIG.gachaItems.length}`;
+        openPolaroid(item, false);
+        gachaBusy = false;
+      }, 650);
+    }
+
+    // 摩天輪
+    const wheel = document.getElementById('ferrisWheel');
+    CONFIG.wheelItems.forEach((item, idx) => {
+      const angle = (360 / CONFIG.wheelItems.length) * idx;
+      const spoke = document.createElement('div');
+      spoke.className = 'spoke';
+      spoke.style.transform = `rotate(${angle}deg)`;
+      wheel.appendChild(spoke);
+
+      const anchor = document.createElement('div');
+      anchor.className = 'cabin-anchor';
+      const rad = (angle * Math.PI) / 180;
+      const radius = 101;
+      anchor.style.left = `calc(50% + ${Math.cos(rad) * radius}px)`;
+      anchor.style.top = `calc(50% + ${Math.sin(rad) * radius}px)`;
+
+      const cabin = document.createElement('div');
+      cabin.className = 'cabin';
+      cabin.style.background = item.color;
+      cabin.innerText = item.icon;
+      cabin.onclick = () => {
+        wheel.classList.add('paused');
+        openPolaroid(item, true);
+      };
+      anchor.appendChild(cabin);
+      wheel.appendChild(anchor);
+    });
+
+    // 拍立得
+    let resumeWheelOnClose = false;
+    function openPolaroid(item, isWheel) {
+      resumeWheelOnClose = isWheel;
+      document.getElementById('modalImgBox').innerHTML = `<img src="${item.img}" alt="${item.title}" onerror="this.parentElement.innerHTML='✨ 記得把照片放進根目錄<br>(${item.img}) ✨';">`;
+      document.getElementById('modalDate').innerText = item.date;
+      document.getElementById('modalTitle').innerText = item.title;
+      document.getElementById('modalDesc').innerText = item.desc;
+      openModal('polaroidModal');
+    }
+    function closePolaroid() {
+      closeModal('polaroidModal');
+      if (resumeWheelOnClose) {
+        wheel.classList.remove('paused');
+        resumeWheelOnClose = false;
+      }
+    }
+
+    // 煙火秀
+    const fwStage = document.getElementById('stage-fireworks');
+    const canvas = document.getElementById('fwCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let skyTaps = 0;
+    let countdownStarted = false;
+    let fwLoopId = null;
+
+    function resizeCanvas() {
+      const rect = fwStage.getBoundingClientRect();
+      canvas.width = rect.width || 360;
+      canvas.height = rect.height || 640;
+    }
+    function openFireworks() {
+      if (music.paused) toggleMusic();
+      fwStage.classList.add('active');
+      resizeCanvas();
+      if (!fwLoopId) animateFireworks();
+    }
+    function closeFireworks() { fwStage.classList.remove('active'); }
+
+    function handleSkyTap(e) {
+      if (countdownStarted || e.target.id === 'enter2027Btn') return;
+      const rect = canvas.getBoundingClientRect();
+      createBurst(e.clientX - rect.left, e.clientY - rect.top, 18, true);
+      if (skyTaps < 3) {
+        skyTaps++;
+        document.getElementById('dot' + skyTaps).classList.add('lit');
+        if (skyTaps === 3) {
+          document.getElementById('skyHint').style.display = 'none';
+          document.getElementById('enter2027Btn').style.display = 'inline-block';
+        }
+      }
+    }
+
+    function startCountdown(e) {
+      e.stopPropagation();
+      if (countdownStarted) return;
+      countdownStarted = true;
+      document.getElementById('enter2027Btn').style.display = 'none';
+      const display = document.getElementById('countdownDisplay');
+      display.style.display = 'block';
+      let count = 10;
+      display.innerText = count;
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          display.style.fontSize = '5rem';
+          display.innerText = count;
+        } else {
+          clearInterval(timer);
+          display.style.fontSize = '2.4rem';
+          display.innerText = '2027 新年快樂!';
+          launchFireworksShow();
+        }
+      }, 1000);
+    }
+
+    function launchFireworksShow() {
+      const fwInterval = setInterval(() => {
+        createBurst(Math.random() * canvas.width * 0.8 + canvas.width * 0.1, Math.random() * canvas.height * 0.45 + canvas.height * 0.1, 50, false);
+      }, 520);
+
+      setTimeout(() => {
+        clearInterval(fwInterval);
+        document.getElementById('countdownDisplay').style.display = 'none';
+        document.getElementById('flyingLetterBox').style.display = 'block';
+        setInterval(() => {
+          createBurst(Math.random() * canvas.width * 0.8 + canvas.width * 0.1, Math.random() * canvas.height * 0.4 + canvas.height * 0.08, 38, false);
+        }, 1600);
+      }, 10000);
+    }
+
+    const fwColors = ["#ff8ec7", "#ffd1e8", "#c89df2", "#ffe082", "#ffffff", "#ff66b2"];
+    function createBurst(x, y, count, small) {
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = (small ? 1.5 : 2.5) + Math.random() * (small ? 2 : 4);
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: Math.random() > 0.3 ? color : "#ffffff",
+          size: small ? 2.5 : 3.5,
+          decay: 0.012 + Math.random() * 0.015
+        });
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      fwLoopId = requestAnimationFrame(animateFireworks);
+    }
+
+    function openLetter() {
+      document.getElementById('letterTitle').innerText = CONFIG.letter.title;
+      document.getElementById('letterBody').innerHTML = CONFIG.letter.body;
+      document.getElementById('letterSign').innerHTML = CONFIG.letter.sign;
+      openModal('letterModal');
+    }
+  </script>
+</body>
+</html>
